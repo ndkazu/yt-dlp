@@ -40,6 +40,7 @@ yt-dlp is a feature-rich command-line audio/video downloader with support for [t
     * [Authentication Options](#authentication-options)
     * [Post-processing Options](#post-processing-options)
     * [SponsorBlock Options](#sponsorblock-options)
+    * [Lyrics Options](#lyrics-options)
     * [Extractor Options](#extractor-options)
     * [Preset Aliases](#preset-aliases)
 * [CONFIGURATION](#configuration)
@@ -1148,6 +1149,26 @@ Make chapter entries for, or remove various segments (sponsor,
                                     --sponsorblock-remove
     --sponsorblock-api URL          SponsorBlock API location, defaults to
                                     https://sponsor.ajay.app
+
+## Lyrics Options:
+Look up the words of songs and save them next to the file, with line
+    times (.lrc) or without (.txt)
+
+    --write-lyrics                  Look for the lyrics of the song and write
+                                    them to a file. Use with --skip-download to
+                                    get only the lyrics
+    --no-write-lyrics               Do not look for lyrics (default)
+    --lyrics-platforms PLATFORMS    Platforms to look for lyrics on, separated
+                                    by commas, in order of preference. Lyrics
+                                    with line times are preferred over lyrics
+                                    without. Implies --write-lyrics. Available
+                                    platforms are lrclib (lrclib.net, often with
+                                    line times); captions (subtitles that were
+                                    uploaded with the video, with line times);
+                                    ovh (lyrics.ovh, without line times). The
+                                    default is "lrclib,captions,ovh"
+    --lyrics-song ARTIST TITLE      Look for the lyrics of this song first, for
+                                    a video whose title does not name it clearly
 
 ## Extractor Options:
     --extractor-retries RETRIES     Number of retries for known extractor errors

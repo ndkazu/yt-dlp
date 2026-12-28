@@ -17,6 +17,7 @@ from .postprocessor import (
     FFmpegSubtitlesConvertorPP,
     FFmpegThumbnailsConvertorPP,
     FFmpegVideoRemuxerPP,
+    LyricsPP,
     SponsorBlockPP,
 )
 from .postprocessor.modify_chapters import DEFAULT_SPONSORBLOCK_CHAPTER_TITLE
@@ -264,6 +265,16 @@ def create_parser():
             raise optparse.OptionValueError(f'wrong {option.metavar} for {opt_str}: {e.args[0]}')
 
         setattr(parser.values, option.dest, set(requested))
+
+    def _ordered_choice_callback(option, opt_str, value, parser, allowed_values):
+        values = list(dict.fromkeys(filter(None, (x.strip().lower() for x in value.split(',')))))
+        wrong = [x for x in values if x not in allowed_values]
+        if wrong or not values:
+            raise optparse.OptionValueError(
+                f'wrong {option.metavar} for {opt_str}: {", ".join(wrong) or "none given"}. '
+                f'Available are {", ".join(allowed_values)}')
+        setattr(parser.values, option.dest, values)
+        parser.values.writelyrics = True
 
     def _dict_from_options_callback(
             option, opt_str, value, parser,
@@ -1902,6 +1913,30 @@ def create_parser():
         default='https://sponsor.ajay.app', dest='sponsorblock_api',
         help='SponsorBlock API location, defaults to %default')
 
+    lyrics = optparse.OptionGroup(parser, 'Lyrics Options', description=(
+        'Look up the words of songs and save them next to the file, with line times (.lrc) or without (.txt)'))
+    lyrics.add_option(
+        '--write-lyrics',
+        action='store_true', dest='writelyrics', default=False,
+        help='Look for the lyrics of the song and write them to a file. Use with --skip-download to get only the lyrics')
+    lyrics.add_option(
+        '--no-write-lyrics',
+        action='store_false', dest='writelyrics',
+        help='Do not look for lyrics (default)')
+    lyrics.add_option(
+        '--lyrics-platforms', metavar='PLATFORMS',
+        dest='lyrics_platforms', default=list(LyricsPP.PLATFORMS), action='callback', type='str',
+        callback=_ordered_choice_callback, callback_kwargs={'allowed_values': LyricsPP.PLATFORMS},
+        help=(
+            'Platforms to look for lyrics on, separated by commas, in order of preference. '
+            'Lyrics with line times are preferred over lyrics without. Implies --write-lyrics. Available platforms are '
+            f'{"; ".join(f"{k} ({v})" for k, v in LyricsPP.PLATFORMS.items())}. '
+            f'The default is "{",".join(LyricsPP.PLATFORMS)}"'))
+    lyrics.add_option(
+        '--lyrics-song', metavar='ARTIST TITLE',
+        dest='lyrics_song', nargs=2,
+        help='Look for the lyrics of this song first, for a video whose title does not name it clearly')
+
     extractor = optparse.OptionGroup(parser, 'Extractor Options')
     extractor.add_option(
         '--extractor-retries',
@@ -2003,6 +2038,7 @@ def create_parser():
     parser.add_option_group(authentication)
     parser.add_option_group(postproc)
     parser.add_option_group(sponsorblock)
+    parser.add_option_group(lyrics)
     parser.add_option_group(extractor)
 
     return parser

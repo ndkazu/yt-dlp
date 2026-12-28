@@ -641,6 +641,13 @@ def get_postprocessors(opts):
             'api': opts.sponsorblock_api,
             'when': 'after_filter',
         }
+    if opts.writelyrics:
+        yield {
+            'key': 'Lyrics',
+            'platforms': opts.lyrics_platforms,
+            'song': opts.lyrics_song,
+            'when': 'before_dl',
+        }
     if opts.convertsubtitles:
         yield {
             'key': 'FFmpegSubtitlesConvertor',

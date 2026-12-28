@@ -23,6 +23,7 @@ from .ffmpeg import (
     FFmpegVideoConvertorPP,
     FFmpegVideoRemuxerPP,
 )
+from .lyrics import LyricsPP
 from .metadataparser import (
     MetadataFromFieldPP,
     MetadataFromTitlePP,
